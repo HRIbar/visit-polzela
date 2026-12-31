@@ -1,5 +1,5 @@
 # Build stage with optimized layer caching
-FROM maven:3.9-eclipse-temurin-17-alpine as build
+FROM maven:3.9-eclipse-temurin-21-alpine as build
 WORKDIR /app
 
 # Copy Maven descriptor and npm manifests first for better layer caching
@@ -20,7 +20,7 @@ COPY src ./src
 RUN mvn package -DskipTests -B
 
 # Run stage — minimal distroless image
-FROM gcr.io/distroless/java17-debian11:nonroot
+FROM gcr.io/distroless/java21-debian12:nonroot
 COPY --from=build --chown=nonroot:nonroot /app/target/visit-polzela-1.0-runner.jar /app/visit-polzela-1.0-runner.jar
 EXPOSE 8080
 USER nonroot
