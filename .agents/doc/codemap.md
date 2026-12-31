@@ -110,15 +110,15 @@ com.example.starter.base/
 
 | File | Role |
 |------|------|
-| `src/main/frontend/index.tsx` | React app root; mounts `<RouterProvider router={router} />` |
-| `src/main/frontend/routes.tsx` | `createBrowserRouter` — routes `/` and `/poi/:name` |
-| `src/main/frontend/services/DataService.ts` | Singleton — REST calls, IndexedDB cache, offline fallback |
-| `src/main/frontend/types/POI.ts` | `POI`, `Language` types |
-| `src/main/frontend/views/MainView.tsx` | Route `/` — POI grid, language switcher |
-| `src/main/frontend/views/POIDetailView.tsx` | Route `/poi/:name` — map, gallery, navigation |
-| `src/main/frontend/components/CachedImage.tsx` | `<CachedImage>` — offline-capable image via Cache API |
-| `src/main/frontend/components/SEO.tsx` | `<SEO>` — react-helmet-async wrapper |
-| `src/main/frontend/utils/seoHelpers.ts` | `generateOrganizationSchema()`, `generatePOISchema()`, `generateBreadcrumbSchema()`, `generatePOIListSchema()` |
+| `../../src/main/frontend/index.tsx` | React app root; mounts `<RouterProvider router={router} />` |
+| `../../src/main/frontend/routes.tsx` | `createBrowserRouter` — routes `/` and `/poi/:name` |
+| `../../src/main/frontend/services/DataService.ts` | Singleton — REST calls, IndexedDB cache, offline fallback |
+| `../../src/main/frontend/types/POI.ts` | `POI`, `Language` types |
+| `../../src/main/frontend/views/MainView.tsx` | Route `/` — POI grid, language switcher |
+| `../../src/main/frontend/views/POIDetailView.tsx` | Route `/poi/:name` — map, gallery, navigation |
+| `../../src/main/frontend/components/CachedImage.tsx` | `<CachedImage>` — offline-capable image via Cache API |
+| `../../src/main/frontend/components/SEO.tsx` | `<SEO>` — react-helmet-async wrapper |
+| `../../src/main/frontend/utils/seoHelpers.ts` | `generateOrganizationSchema()`, `generatePOISchema()`, `generateBreadcrumbSchema()`, `generatePOIListSchema()` |
 
 ---
 
@@ -172,9 +172,9 @@ com.example.starter.base/
 
 | File | `publicDir` | `VITE_API_BASE_URL` | `outDir` |
 |------|-------------|---------------------|---------|
-| `vite.config.ts` | `src/main/resources/META-INF/resources` | *(not set — relative paths)* | `src/main/resources/META-INF/resources` |
-| `vite.mobile.config.ts` | `src/main/frontend/public-mobile/` | `https://visit-polzela.com` | `target/classes/META-INF/resources` |
+| `../../vite.config.ts` | `../../src/main/resources/META-INF/resources` | *(not set — relative paths)* | `../../src/main/resources/META-INF/resources` |
+| `../../vite.mobile.config.ts` | `../../src/main/frontend/public-mobile` | `https://visit-polzela.com` | `../../target/classes/META-INF/resources` |
 
-- Both configs: `root` = `src/main/frontend`, Vite dev server proxies `/api/*` to `:8080`
+- Both configs: `root` = `../../src/main/frontend`, Vite dev server proxies `/api/*` to `:8080`
 - Mobile config sets `base: './'` for Capacitor's relative asset paths
 - Manual chunks: `vendor` (react, react-dom, react-router-dom), `idb`

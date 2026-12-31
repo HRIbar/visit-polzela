@@ -336,7 +336,7 @@ Skip this - click **Save**
 ## Troubleshooting
 
 ### "Keystore not found" Error
-- Make sure `visit-polzela-release.keystore` is in `android/app/` directory
+- Make sure `visit-polzela-release.keystore` is in `../../android/app` directory
 - Check `keystore.properties` file path
 
 ### "Wrong password" Error

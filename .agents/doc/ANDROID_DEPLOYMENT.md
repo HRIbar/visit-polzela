@@ -65,7 +65,7 @@ Or manually: Open Android Studio → Open → Select `android` folder in your pr
 1. In Android Studio: **Build** → **Build Bundle(s) / APK(s)** → **Build APK(s)**
 2. Wait for build to complete
 3. Click "locate" in the notification to find the APK
-4. APK location: `android/app/build/outputs/apk/debug/app-debug.apk`
+4. APK location: `../../android/app/build/outputs/apk/debug/app-debug.apk`
 
 #### Release APK (For Distribution)
 1. In Android Studio: **Build** → **Generate Signed Bundle / APK**
@@ -116,7 +116,7 @@ keyAlias=visit-polzela
 storeFile=PATH_TO_YOUR_KEYSTORE_FILE
 ```
 
-2. Update `android/app/build.gradle`:
+2. Update `../../android/app/build.gradle`:
 
 Find the `android` block and add before `buildTypes`:
 
@@ -151,7 +151,7 @@ Find the `android` block and add before `buildTypes`:
 
 1. Create your app icon as a 1024x1024 PNG file
 2. Use Android Studio's Asset Studio:
-   - Right-click `android/app/src/main/res` → **New** → **Image Asset**
+   - Right-click `../../android/app/src/main/res` → **New** → **Image Asset**
    - Select **Launcher Icons**
    - Upload your 1024x1024 icon
    - Click **Next** → **Finish**
@@ -162,12 +162,12 @@ Find the `android` block and add before `buildTypes`:
 
 ### Configure Splash Screen
 
-Your splash screen is already configured in `capacitor.config.ts`:
+Your splash screen is already configured in `../../capacitor.config.ts`:
 - Duration: 2 seconds
 - Background color: #007bff (blue)
 
 To customize the splash screen image:
-1. Place splash screen image in: `android/app/src/main/res/drawable/`
+1. Place splash screen image in: `../../android/app/src/main/res/drawable`
 2. Name it: `splash.png` (2732x2732px recommended)
 
 ## Google Play Store Deployment
@@ -220,7 +220,7 @@ Navigate to **Store presence** → **Main store listing**:
   Perfect for tourists, locals, and history enthusiasts.
   ```
 
-- **App icon**: 512x512 PNG (upload from `src/main/resources/META-INF/resources/icons/`)
+- **App icon**: 512x512 PNG (upload from `../../src/main/resources/META-INF/resources/icons`)
 - **Feature graphic**: 1024x500 PNG (create a banner with your logo and scenic Polzela image)
 - **Phone screenshots**: At least 2 (take from your app - use Android Studio emulator)
 - **Category**: Travel & Local
@@ -344,7 +344,7 @@ Available to anyone with the link, great for public beta.
 
 1. **Update version in Capacitor**:
    
-   Edit `android/app/build.gradle`:
+   Edit `../../android/app/build.gradle`:
    ```gradle
    android {
        defaultConfig {
@@ -404,7 +404,7 @@ cd android && ./gradlew clean
 ## Troubleshooting
 
 ### Issue: "SDK location not found"
-**Solution**: Create `android/local.properties`:
+**Solution**: Create `../../android/local.properties`:
 ```properties
 sdk.dir=C:\\Users\\YourUsername\\AppData\\Local\\Android\\Sdk
 ```
@@ -432,7 +432,7 @@ sdk.dir=C:\\Users\\YourUsername\\AppData\\Local\\Android\\Sdk
 **Solution**:
 1. Ensure `target/dev-bundle/webapp/index.html` exists
 2. Run `npx cap copy android` to copy assets
-3. Check `capacitor.config.ts` webDir path
+3. Check `../../capacitor.config.ts` webDir path
 
 ## Resources
 

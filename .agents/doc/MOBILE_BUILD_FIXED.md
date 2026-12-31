@@ -174,9 +174,9 @@ Before committing, verify:
 
 3. Check Android Studio Logcat for errors (filter by "Capacitor" or "chromium")
 
-4. Verify the build output in `target/classes/META-INF/resources/`
+4. Verify the build output in `../../target/classes/META-INF/resources`
 
-5. Check that `vite.mobile.config.ts` is being used (not `vite.config.ts`)
+5. Check that `../../vite.mobile.config.ts` is being used (not `vite.config.ts`)
 
 ---
 

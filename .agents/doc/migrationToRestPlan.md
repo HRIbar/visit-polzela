@@ -12,7 +12,7 @@ This plan details the complete removal of Vaadin from the Visit Polzela applicat
 
 ## Step 1: Create Quarkus REST Resource Layer
 
-### 1.1 Add Dependencies to `pom.xml`
+### 1.1 Add Dependencies to `../../pom.xml`
 
 **Add:**
 - `quarkus-rest-jackson` — JAX-RS REST framework with JSON serialization
@@ -39,7 +39,7 @@ This plan details the complete removal of Vaadin from the Visit Polzela applicat
 
 ### 1.2 Create REST DTOs
 
-**File:** `src/main/java/com/example/starter/base/dto/POIDto.java`
+**File:** `../../src/main/java/com/example/starter/base/dto/POIDto.java`
 ```java
 package com.example.starter.base.dto;
 
@@ -71,7 +71,7 @@ public class POIDto {
 }
 ```
 
-**File:** `src/main/java/com/example/starter/base/dto/POIImagesDto.java`
+**File:** `../../src/main/java/com/example/starter/base/dto/POIImagesDto.java`
 ```java
 package com.example.starter.base.dto;
 
@@ -88,7 +88,7 @@ public class POIImagesDto {
 }
 ```
 
-**File:** `src/main/java/com/example/starter/base/dto/LocalizedTextDto.java`
+**File:** `../../src/main/java/com/example/starter/base/dto/LocalizedTextDto.java`
 ```java
 package com.example.starter.base.dto;
 
@@ -105,7 +105,7 @@ public class LocalizedTextDto {
 
 ### 1.3 Refactor POIService to Support REST Responses
 
-**File:** `src/main/java/com/example/starter/base/services/POIService.java`
+**File:** `../../src/main/java/com/example/starter/base/services/POIService.java`
 
 Add methods:
 - `getLocalizedPOIsDto(String lang)` — returns `List<POIDto>`
@@ -120,7 +120,7 @@ Enhancements:
 
 ### 1.4 Create POI REST Resource
 
-**File:** `src/main/java/com/example/starter/base/resource/POIResource.java`
+**File:** `../../src/main/java/com/example/starter/base/resource/POIResource.java`
 
 ```java
 package com.example.starter.base.resource;
@@ -164,7 +164,7 @@ public class POIResource {
 }
 ```
 
-**File:** `src/main/java/com/example/starter/base/resource/TextResource.java`
+**File:** `../../src/main/java/com/example/starter/base/resource/TextResource.java`
 
 ```java
 package com.example.starter.base.resource;
@@ -238,7 +238,7 @@ Remove:
 
 ## Step 3: Update Maven Configuration
 
-### 3.1 Clean up `pom.xml`
+### 3.1 Clean up `../../pom.xml`
 
 **Remove:**
 - `<dependency>` entries for all `com.vaadin:*` and `software.xdev:vaadin-maps-leaflet-flow`
@@ -292,7 +292,7 @@ Remove:
 </plugin>
 ```
 
-### 3.2 Update `package.json`
+### 3.2 Update `../../package.json`
 
 **Remove:**
 - All `@vaadin/*` packages
@@ -338,7 +338,7 @@ Remove:
 - `vite.generated.ts`
 - `src/main/bundles/` (if it exists)
 
-### 4.2 Rewrite `vite.config.ts`
+### 4.2 Rewrite `../../vite.config.ts`
 
 ```typescript
 import { defineConfig } from 'vite';
@@ -375,7 +375,7 @@ export default defineConfig({
 });
 ```
 
-### 4.3 Update `tsconfig.json`
+### 4.3 Update `../../tsconfig.json`
 
 Remove Vaadin path aliases:
 ```json
@@ -403,7 +403,7 @@ Remove Vaadin path aliases:
 }
 ```
 
-### 4.4 Ensure `src/main/frontend/index.html` is Vite Entry
+### 4.4 Ensure `../../src/main/frontend/index.html` is Vite Entry
 
 ```html
 <!DOCTYPE html>
@@ -429,7 +429,7 @@ Remove Vaadin path aliases:
 
 ## Step 5: Rewrite Frontend DataService to Call REST Endpoints
 
-### 5.1 Update `src/main/frontend/services/DataService.ts`
+### 5.1 Update `../../src/main/frontend/services/DataService.ts`
 
 Replace file-fetching logic with REST calls:
 
@@ -565,7 +565,7 @@ export class DataService {
 }
 ```
 
-### 5.2 Update `src/main/frontend/views/MainView.tsx`
+### 5.2 Update `../../src/main/frontend/views/MainView.tsx`
 
 Replace `dataService.getPOIsWithLocalizedTitles()` with:
 
@@ -591,7 +591,7 @@ const loadWelcomeText = async () => {
 };
 ```
 
-### 5.3 Update `src/main/frontend/views/POIDetailView.tsx`
+### 5.3 Update `../../src/main/frontend/views/POIDetailView.tsx`
 
 Replace file-fetching and gallery image logic:
 
@@ -671,7 +671,7 @@ const ImageGallery = ({ poi }: { poi: POI }) => {
 
 ## Step 6: Update Docker Build Configuration
 
-### 6.1 Update `Dockerfile`
+### 6.1 Update `../../Dockerfile`
 
 Replace Vaadin frontend build with standalone npm build:
 
@@ -681,16 +681,16 @@ FROM maven:3.9-eclipse-temurin-17-alpine as build
 WORKDIR /app
 
 # Copy and cache Maven dependencies
-COPY pom.xml .
+COPY ../../pom.xml .
 RUN mvn dependency:go-offline -B
 
 # Install Node.js and build frontend
 RUN apk add --no-cache nodejs npm
-COPY package.json package-lock.json ./
+COPY ../../package.json package-lock.json ./
 RUN npm ci
 
 # Copy source code
-COPY src ./src
+COPY ../../src ./src
 
 # Build with Maven (which triggers npm build via frontend-maven-plugin)
 RUN mvn package -DskipTests -B

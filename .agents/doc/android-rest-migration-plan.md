@@ -10,7 +10,7 @@ offline-capable without a network connection.
 
 ## Root Cause
 
-`vite.mobile.config.ts` previously set `publicDir` to the entire
+`../../vite.mobile.config.ts` previously set `publicDir` to the entire
 `src/main/resources/META-INF/resources/` directory. All 50+ `.webp` images, POI
 description `.txt` files, and legacy scripts were copied into the Vite build output.
 Capacitor bundled everything under `webDir` (`target/classes/META-INF/resources`) into
@@ -20,7 +20,7 @@ the APK, bloating it to 54 MB.
 
 ## Steps (all implemented ✅)
 
-### ✅ 1. Created `src/main/frontend/public-mobile/`
+### ✅ 1. Created `../../src/main/frontend/public-mobile`
 
 Contains **only** the static assets needed before any network call completes:
 
@@ -28,15 +28,15 @@ Contains **only** the static assets needed before any network call completes:
 - `icons/` — all app icon sizes
 - `manifest.webmanifest`, `favicon.ico`
 
-`publicDir` in `vite.mobile.config.ts` now points to this directory. Web build unchanged.
+`publicDir` in `../../vite.mobile.config.ts` now points to this directory. Web build unchanged.
 
-### ✅ 2. Injected `VITE_API_BASE_URL` into `vite.mobile.config.ts`
+### ✅ 2. Injected `VITE_API_BASE_URL` into `../../vite.mobile.config.ts`
 
 `define: { 'import.meta.env.VITE_API_BASE_URL': JSON.stringify('https://visit-polzela.com') }`
 
 `DataService.ts` reads `const BASE_URL = import.meta.env.VITE_API_BASE_URL || ''` and
 prepends it to every `fetch()`. Web build → `''` (relative paths); mobile → absolute URL.
-TypeScript types declared in `src/main/frontend/vite-env.d.ts`.
+TypeScript types declared in `../../src/main/frontend/vite-env.d.ts`.
 
 ### ✅ 3. Cache API image caching in `DataService.ts`
 
@@ -75,7 +75,7 @@ percentage. Styled via `.sync-overlay` / `.sync-progress-bar` in `main-view-styl
 - Everything else → cache-first
 - Preserves `poi-images-v1` bucket across SW updates
 
-### ✅ 8. `package.json` scripts
+### ✅ 8. `../../package.json` scripts
 
 ```
 npm run build          → web build (vite.config.ts)
@@ -111,6 +111,6 @@ from https://visit-polzela.com. Every subsequent launch is fully offline-capable
 2. **Cache invalidation** — bump `DATA_VERSION` in `DataService.ts` (e.g. `v1` → `v2`)
    when POI content changes. The new `SYNC_FLAG_KEY` forces a re-sync on next launch.
 
-3. **Capacitor network config** — `capacitor.config.ts` already uses
+3. **Capacitor network config** — `../../capacitor.config.ts` already uses
    `androidScheme: 'https'` and `cleartext: true`. No `network_security_config.xml`
    changes needed for HTTPS calls to `visit-polzela.com`.

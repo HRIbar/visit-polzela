@@ -12,7 +12,7 @@
 | **Gradle** | 9.1.1 (downloaded automatically by the Gradle wrapper) | — |
 
 > **Windows only**: use PowerShell or Git Bash for all commands below.  
-> The project ships its own `node/` binary; you can also use a system Node.js installation.
+> The project ships its own `../../node` binary; you can also use a system Node.js installation.
 
 ---
 
@@ -56,7 +56,7 @@ This installs React, Vite, TypeScript, and all Capacitor packages
 npm run cap:open
 ```
 
-Android Studio will open `android/`. Let Gradle sync finish before continuing.
+Android Studio will open `../../android`. Let Gradle sync finish before continuing.
 
 ### 1.3 Set up the Android SDK (first time only)
 
@@ -77,7 +77,7 @@ npm run build:mobile
 ```
 
 This does two things in sequence:
-1. Builds the Vite bundle using `vite.mobile.config.ts`
+1. Builds the Vite bundle using `../../vite.mobile.config.ts`
 2. Runs `cap sync android` — copies assets to the Android project and updates plugins
 
 Then press **Shift+F10** in Android Studio to run on device / emulator.
@@ -103,7 +103,7 @@ npm run cap:sync
 The keystore file is already checked in at the repo root:  
 `visit-polzela-release.keystore`
 
-Create `android/keystore.properties` (never commit this file — it's in `.gitignore`):
+Create `android/keystore.properties` (never commit this file — it's in `../../.gitignore`):
 
 ```properties
 RELEASE_STORE_FILE=../../visit-polzela-release.keystore
@@ -112,7 +112,7 @@ RELEASE_KEY_ALIAS=visit-polzela
 RELEASE_KEY_PASSWORD=<your_key_password>
 ```
 
-> See `android/keystore.properties.template` for the exact format.
+> See `../../android/keystore.properties.template` for the exact format.
 
 ### 3.2 Build the frontend
 
@@ -151,7 +151,7 @@ npm run android:bundle   # AAB
 
 ## 4. Version Bumping
 
-Before a release, update the version in `android/app/build.gradle`:
+Before a release, update the version in `../../android/app/build.gradle`:
 
 ```groovy
 defaultConfig {
@@ -181,7 +181,7 @@ All subsequent launches are **fully offline-capable** — no network required.
 ### Forcing a re-sync
 
 To push updated POI data to all installed apps, bump `DATA_VERSION` in  
-`src/main/frontend/services/DataService.ts`:
+`../../src/main/frontend/services/DataService.ts`:
 
 ```typescript
 const DATA_VERSION = 'v2';   // was 'v1'
@@ -236,7 +236,7 @@ visit-polzela/
 
 | Command | What it does |
 |---------|-------------|
-| `npm install` | Install all dependencies (run once, or after `package.json` changes) |
+| `npm install` | Install all dependencies (run once, or after `../../package.json` changes) |
 | `npm run build:mobile` | **Full mobile build**: Vite bundle + `cap sync android` |
 | `npm run build:frontend` | Vite bundle only (no sync) |
 | `npm run build` / `npm run build:web` | Web build for Quarkus (not for Android) |
@@ -292,7 +292,7 @@ To force a re-download on your device only: clear app storage as above.
 ### Build outputs wrong bundle (uses wrong Vite config)
 
 Always use `npm run build:mobile` or `npm run build:frontend`.  
-Never run plain `vite build` — that uses `vite.config.ts` (web/Quarkus config, not mobile).
+Never run plain `vite build` — that uses `../../vite.config.ts` (web/Quarkus config, not mobile).
 
 ---
 
@@ -302,10 +302,10 @@ After `npm run build:mobile`, confirm:
 
 - [ ] `target/classes/META-INF/resources/assets/index-*.js` exists
 - [ ] `target/classes/META-INF/resources/assets/vendor-*.js` exists
-- [ ] `target/classes/META-INF/resources/images/` contains only the ~10 UI-chrome images
+- [ ] `../../target/classes/META-INF/resources/images` contains only the ~10 UI-chrome images
 - [ ] **No** `images/castle.webp` or other POI images in the output (they are not bundled)
-- [ ] `android/app/src/main/assets/public/index.html` exists (sync succeeded)
-- [ ] `android/app/src/main/assets/public/images/` contains only UI-chrome images
+- [ ] `../../android/app/src/main/assets/public/index.html` exists (sync succeeded)
+- [ ] `../../android/app/src/main/assets/public/images` contains only UI-chrome images
 
 ---
 

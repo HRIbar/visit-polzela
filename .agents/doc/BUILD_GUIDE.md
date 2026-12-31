@@ -19,10 +19,10 @@ npm run build:mobile
 
 This single command will:
 1. Clean previous build artifacts
-2. Build your React app with Vite using standalone config (`vite.mobile.config.ts`)
+2. Build your React app with Vite using standalone config (`../../vite.mobile.config.ts`)
 3. Sync the compiled files to Android project (`npm run cap:sync`)
 
-**Important**: This build uses a **standalone Vite configuration** (`vite.mobile.config.ts`) that is completely independent from Vaadin's build system.
+**Important**: This build uses a **standalone Vite configuration** (`../../vite.mobile.config.ts`) that is completely independent from Vaadin's build system.
 
 ### Open in Android Studio
 ```bash
@@ -53,11 +53,11 @@ To verify your build before syncing to Android:
 npm run build:frontend
 ```
 
-Check that `target/classes/META-INF/resources/` contains:
+Check that `../../target/classes/META-INF/resources` contains:
 - `index.html` (updated with asset references)
 - `assets/index-*.js` (your React app bundle)
 - `assets/index-*.css` (your styles)
-- All static files from `src/main/resources/META-INF/resources/`
+- All static files from `../../src/main/resources/META-INF/resources`
 
 ### 3. Clean Build
 
@@ -92,21 +92,21 @@ npm run build:mobile
 Your app has a **hybrid architecture**:
 
 - **Frontend**: Pure React app (built with Vite)
-  - Source: `src/main/frontend/`
-  - Output: `target/classes/META-INF/resources/`
+  - Source: `../../src/main/frontend`
+  - Output: `../../target/classes/META-INF/resources`
   - Entry: `index.html` → `index.tsx`
-  - Build Config: `vite.mobile.config.ts` (standalone, no Vaadin)
+  - Build Config: `../../vite.mobile.config.ts` (standalone, no Vaadin)
 
 - **Static Resources**: Images, data files, etc.
-  - Source: `src/main/resources/META-INF/resources/`
+  - Source: `../../src/main/resources/META-INF/resources`
   - Copied to output during build via Vite's `publicDir`
 
 - **Mobile**: Capacitor wraps the React app
-  - Android project: `android/`
-  - Config: `capacitor.config.ts`
-  - Web dir: `target/classes/META-INF/resources/`
+  - Android project: `../../android`
+  - Config: `../../capacitor.config.ts`
+  - Web dir: `../../target/classes/META-INF/resources`
 
-**Important**: The build system uses `vite.mobile.config.ts` which is **completely independent** from Vaadin's `vite.config.ts` and `vite.generated.ts`. This ensures clean builds without Vaadin dependencies.
+**Important**: The build system uses `../../vite.mobile.config.ts` which is **completely independent** from Vaadin's `vite.config.ts` and `vite.generated.ts`. This ensures clean builds without Vaadin dependencies.
 
 ---
 
@@ -114,7 +114,7 @@ Your app has a **hybrid architecture**:
 
 ### Daily Development
 
-1. **Edit your React code** in `src/main/frontend/`
+1. **Edit your React code** in `../../src/main/frontend`
 2. **Build and sync:**
    ```bash
    npm run build:mobile
@@ -160,7 +160,7 @@ npm run clean
 npm run build:frontend
 ```
 
-Verify that `target/classes/META-INF/resources/` contains:
+Verify that `../../target/classes/META-INF/resources` contains:
 - `index.html` with updated script references
 - `assets/index-*.js` (your React app)
 - `assets/index-*.css` (your styles)
@@ -173,7 +173,7 @@ Make sure you're using the mobile build script:
 npm run build:frontend
 ```
 
-This explicitly uses `vite.mobile.config.ts` which is independent from Vaadin.
+This explicitly uses `../../vite.mobile.config.ts` which is independent from Vaadin.
 
 **DO NOT** run `vite build` directly or `mvnw` commands for mobile builds.
 
@@ -197,13 +197,13 @@ Then rebuild in Android Studio: `Build > Clean Project` > `Build > Rebuild Proje
 
 | File | Purpose |
 |------|---------|
-| `vite.mobile.config.ts` | **Standalone** Vite config for mobile (no Vaadin) |
-| `capacitor.config.ts` | Capacitor configuration |
-| `src/main/frontend/index.html` | App entry point HTML |
-| `src/main/frontend/index.tsx` | React app entry point |
-| `src/main/frontend/routes.tsx` | React Router configuration |
-| `package.json` | NPM scripts and dependencies |
-| `vite.config.ts` | Vaadin's Vite config (NOT used for mobile) |
+| `../../vite.mobile.config.ts` | **Standalone** Vite config for mobile (no Vaadin) |
+| `../../capacitor.config.ts` | Capacitor configuration |
+| `../../src/main/frontend/index.html` | App entry point HTML |
+| `../../src/main/frontend/index.tsx` | React app entry point |
+| `../../src/main/frontend/routes.tsx` | React Router configuration |
+| `../../package.json` | NPM scripts and dependencies |
+| `../../vite.config.ts` | Vaadin's Vite config (NOT used for mobile) |
 | `vite.generated.ts` | Vaadin generated config (NOT used for mobile) |
 
 ---
@@ -216,9 +216,9 @@ Then rebuild in Android Studio: `Build > Clean Project` > `Build > Rebuild Proje
 
 3. **Check the console**: Use Android Studio's Logcat filtered by "Capacitor" or "chromium" to see app logs
 
-4. **Static assets** (images, JSON, txt files): Place in `src/main/resources/META-INF/resources/`
+4. **Static assets** (images, JSON, txt files): Place in `../../src/main/resources/META-INF/resources`
 
-5. **Verify build output**: After building, check `target/classes/META-INF/resources/assets/` contains JS/CSS bundles
+5. **Verify build output**: After building, check `../../target/classes/META-INF/resources/assets` contains JS/CSS bundles
 
 6. **Clean builds are your friend**: When in doubt, `npm run clean && npm run build:mobile`
 
@@ -228,12 +228,12 @@ Then rebuild in Android Studio: `Build > Clean Project` > `Build > Rebuild Proje
 
 After building, verify:
 
-- [ ] `target/classes/META-INF/resources/index.html` exists and has script tags
+- [ ] `../../target/classes/META-INF/resources/index.html` exists and has script tags
 - [ ] `target/classes/META-INF/resources/assets/index-*.js` exists (main bundle)
 - [ ] `target/classes/META-INF/resources/assets/index-*.css` exists (styles)
 - [ ] `target/classes/META-INF/resources/assets/vendor-*.js` exists (React libs)
-- [ ] Static files copied from `src/main/resources/META-INF/resources/`
-- [ ] `android/app/src/main/assets/public/` contains the synced files
+- [ ] Static files copied from `../../src/main/resources/META-INF/resources`
+- [ ] `../../android/app/src/main/assets/public` contains the synced files
 - [ ] App runs without "Unable to open asset URL" errors
 - [ ] No references to Vaadin classes in browser console
 
@@ -292,7 +292,7 @@ If you encounter issues:
 2. Verify all files in the "Verification Checklist"
 3. Try a clean build: `npm run clean && npm run build:mobile`
 4. Check Android Studio's Logcat for error messages
-5. Verify `vite.mobile.config.ts` is being used (not `vite.config.ts`)
+5. Verify `../../vite.mobile.config.ts` is being used (not `vite.config.ts`)
 
 ---
 
@@ -300,8 +300,8 @@ If you encounter issues:
 
 ### Why Two Vite Configs?
 
-- `vite.config.ts` + `vite.generated.ts`: Used by Vaadin for web builds
-- `vite.mobile.config.ts`: **Standalone** config for Capacitor mobile builds
+- `../../vite.config.ts` + `vite.generated.ts`: Used by Vaadin for web builds
+- `../../vite.mobile.config.ts`: **Standalone** config for Capacitor mobile builds
 
 The mobile config:
 - ✅ No Vaadin dependencies

@@ -31,12 +31,12 @@ Quarkus (port 8080)
 
 | File | Role |
 |------|------|
-| `pom.xml` | Maven build — Quarkus plugin + `frontend-maven-plugin` |
-| `package.json` | npm deps (React, Vite, TypeScript, idb, react-router) |
-| `vite.config.ts` | Standalone Vite config — root, outDir, dev proxy |
-| `src/main/frontend/` | React + TypeScript source |
-| `src/main/resources/META-INF/resources/` | Static assets (images, POI data, SW, manifest) |
-| `src/main/resources/application.properties` | Quarkus config |
+| `../../pom.xml` | Maven build — Quarkus plugin + `frontend-maven-plugin` |
+| `../../package.json` | npm deps (React, Vite, TypeScript, idb, react-router) |
+| `../../vite.config.ts` | Standalone Vite config — root, outDir, dev proxy |
+| `../../src/main/frontend` | React + TypeScript source |
+| `../../src/main/resources/META-INF/resources` | Static assets (images, POI data, SW, manifest) |
+| `../../src/main/resources/application.properties` | Quarkus config |
 
 ---
 
@@ -78,8 +78,8 @@ npm run dev
 Open **http://localhost:5173** in your browser.
 
 - Vite serves the React app with HMR.
-- `/api/*` requests are proxied to Quarkus on port 8080 (configured in `vite.config.ts`).
-- Static assets (images, icons, etc.) are served by Vite from `src/main/resources/META-INF/resources/`
+- `/api/*` requests are proxied to Quarkus on port 8080 (configured in `../../vite.config.ts`).
+- Static assets (images, icons, etc.) are served by Vite from `../../src/main/resources/META-INF/resources`
   because `vite.config.ts` sets `publicDir` to that directory in `serve` mode.
 
 > **HTTPS note:** Quarkus dev mode uses HTTP on port 8080 (no SSL cert required for local dev).
@@ -115,8 +115,8 @@ mvnw package -Pproduction -DskipTests
 `frontend-maven-plugin` runs two executions:
 
 1. **`install-node-and-npm`** — downloads Node.js `v18.20.4` and npm `10.7.0` into the local
-   `node/` directory (skipped on subsequent builds if already present).
-2. **`npm install`** — installs packages listed in `package.json` into `node_modules/`.
+   `../../node` directory (skipped on subsequent builds if already present).
+2. **`npm install`** — installs packages listed in `../../package.json` into `node_modules/`.
 
 Both are bound to `generate-resources` so they complete before any Java or frontend compilation.
 
@@ -124,7 +124,7 @@ Both are bound to `generate-resources` so they complete before any Java or front
 
 Maven copies `src/main/resources/**` → `target/classes/**`.
 
-At this point `target/classes/META-INF/resources/` already contains the static assets
+At this point `../../target/classes/META-INF/resources` already contains the static assets
 (images, POI data, sw.js, manifest, etc.) but **not yet** the Vite-built frontend bundle.
 
 #### 3. `compile` phase — Vite build + Java compilation
@@ -141,13 +141,13 @@ vite build
 ```
 
 Vite produces:
-- `src/main/resources/META-INF/resources/index.html` — the SPA shell
-- `src/main/resources/META-INF/resources/assets/` — hashed JS + CSS bundles
+- `../../src/main/resources/META-INF/resources/index.html` — the SPA shell
+- `../../src/main/resources/META-INF/resources/assets` — hashed JS + CSS bundles
 
 `emptyOutDir: false` ensures existing static files (images, sw.js, etc.) are **not deleted**.
 
 > **Important:** The Vite output lands directly in the Maven resource directory. The next Maven
-> resource-copy phase will pick it up automatically and include it in `target/classes/META-INF/resources/`.
+> resource-copy phase will pick it up automatically and include it in `../../target/classes/META-INF/resources`.
 
 **3b. Java compilation** (`maven-compiler-plugin`):
 
@@ -182,10 +182,10 @@ docker build -t visit-polzela .
 docker run -p 8080:8080 visit-polzela
 ```
 
-The `Dockerfile` does:
+The `../../Dockerfile` does:
 
-1. Copies `pom.xml` + `package.json` → pre-fetches Java deps with `dependency:go-offline`.
-2. Copies `src/` → runs `mvn package -DskipTests` which drives the full pipeline above
+1. Copies `../../pom.xml` + `package.json` → pre-fetches Java deps with `dependency:go-offline`.
+2. Copies `../../src` → runs `mvn package -DskipTests` which drives the full pipeline above
    (Node download → npm install → Vite build → Quarkus package) inside the container.
 3. Copies only the über-jar into a minimal `distroless/java17` runtime image.
 
@@ -193,7 +193,7 @@ The `Dockerfile` does:
 
 ## Key configuration files
 
-### `vite.config.ts`
+### `../../vite.config.ts`
 
 ```typescript
 root: 'src/main/frontend'          // Entry HTML and TS sources
@@ -206,7 +206,7 @@ server.proxy['/api']:              // Proxies REST calls to Quarkus:8080 in dev
   'http://localhost:8080'
 ```
 
-### `package.json` scripts
+### `../../package.json` scripts
 
 | Script | Command | Use |
 |--------|---------|-----|
@@ -246,8 +246,8 @@ All endpoints return `application/json` and accept an optional `?lang=` query pa
 
 Data changes only require updating flat files — no code change, no rebuild:
 
-1. Append to `src/main/resources/META-INF/resources/pointsofinterest/pois.txt`
-2. Append to `src/main/resources/META-INF/resources/pointsofinterest/poititles.txt`
+1. Append to `../../src/main/resources/META-INF/resources/pointsofinterest/pois.txt`
+2. Append to `../../src/main/resources/META-INF/resources/pointsofinterest/poititles.txt`
 3. Create `src/main/resources/META-INF/resources/poi-descriptions/{key}.txt`
 4. Add `src/main/resources/META-INF/resources/images/{key}.webp` (+ optional gallery images)
 
@@ -269,4 +269,4 @@ access, add an explicit catch-all in a JAX-RS resource that serves `index.html`.
 
 ## Quick mental model (one-liner)
 
-`mvn package -DskipTests` = download Node → `npm install` → `vite build` (outputs to `META-INF/resources/`) → compile Java → Quarkus augments + packages all into `target/visit-polzela-1.0-runner.jar`.
+`mvn package -DskipTests` = download Node → `npm install` → `vite build` (outputs to `META-INF/resources/`) → compile Java → Quarkus augments + packages all into `../../target/visit-polzela-1.0-runner.jar`.

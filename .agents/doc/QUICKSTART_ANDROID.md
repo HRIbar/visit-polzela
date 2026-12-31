@@ -58,7 +58,7 @@ Output: `android/app/build/outputs/bundle/release/app-release.aab`
 
 ## Version Updates
 
-Before each release, update version in `android/app/build.gradle`:
+Before each release, update version in `../../android/app/build.gradle`:
 
 ```gradle
 android {
@@ -87,7 +87,7 @@ android {
 - Verify all web assets are present in `target/dev-bundle/webapp/`
 
 **Issue**: "SDK location not found"
-- Create `android/local.properties` with:
+- Create `../../android/local.properties` with:
   ```
   sdk.dir=C:\\Users\\YourUsername\\AppData\\Local\\Android\\Sdk
   ```
@@ -103,7 +103,7 @@ android {
 
 ## File Locations
 
-- **Debug APK**: `android/app/build/outputs/apk/debug/app-debug.apk`
+- **Debug APK**: `../../android/app/build/outputs/apk/debug/app-debug.apk`
 - **Release APK**: `android/app/build/outputs/apk/release/app-release.apk`
 - **Release AAB**: `android/app/build/outputs/bundle/release/app-release.aab`
 - **Keystore**: Store securely outside project (e.g., `C:\keystores\visit-polzela.keystore`)
