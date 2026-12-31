@@ -30,7 +30,7 @@ export default defineConfig({
     outDir: path.resolve(__dirname, 'target/classes/META-INF/resources'),
     emptyOutDir: true,
     sourcemap: false,
-    minify: 'terser',
+    minify: 'esbuild',
     target: 'es2020',
     rollupOptions: {
       input: path.resolve(__dirname, 'src/main/frontend/index.html'),
