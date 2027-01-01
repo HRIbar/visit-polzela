@@ -2,6 +2,7 @@ package com.example.starter.base.entity;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.*;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Entity
@@ -26,6 +27,9 @@ public class PointOfInterestEntity extends PanacheEntityBase {
 
     @Column(name = "apple_maps_url", length = 512)
     public String appleMapsUrl;
+
+    @Column(name = "updated_at")
+    public OffsetDateTime updatedAt;
 
     @OneToMany(mappedBy = "poi", fetch = FetchType.LAZY)
     public List<POITranslationEntity> translations;

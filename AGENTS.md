@@ -58,6 +58,10 @@ For multi-step tasks, state a brief plan:
 
 ---
 
+## Executing script commands
+
+To execute scripts and command line commands use Git bash which is available at "C:\Program Files\Git\git-bash.exe"
+
 ## Project Overview
 
 **Visit Polzela** is a multilingual (English, Slovenian, German, Dutch) Progressive Web Application (PWA) and Android mobile app showcasing Points of Interest (POIs) in Polzela, Slovenia. Visitors can browse curated local attractions, view fullscreen image galleries, inspect locations on interactive OpenStreetMap/Leaflet maps, launch turn-by-turn navigation in Google Maps or Apple Maps, and use the app offline.

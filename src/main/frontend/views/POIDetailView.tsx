@@ -54,11 +54,15 @@ export default function POIDetailView() {
 
   const parseCoordinates = (mapUrl: string): { lat: number; lng: number } => {
     try {
-      const parts = mapUrl.split('/');
-      if (parts.length >= 2) {
-        const lat = parseFloat(parts[parts.length - 2]);
-        const lng = parseFloat(parts[parts.length - 1]);
-        return { lat, lng };
+      if (mapUrl) {
+        const parts = mapUrl.split('/');
+        if (parts.length >= 2) {
+          const lat = parseFloat(parts[parts.length - 2]);
+          const lng = parseFloat(parts[parts.length - 1]);
+          if (!isNaN(lat) && !isNaN(lng)) {
+            return { lat, lng };
+          }
+        }
       }
     } catch (error) {
       console.error('Error parsing coordinates:', error);
@@ -92,9 +96,9 @@ export default function POIDetailView() {
 
     useEffect(() => {
       dataService.getPOIImages(poi.name).then(allUrls => {
-        setGalleryUrls(allUrls.filter(url => /\d\.webp$/.test(url)));
+        setGalleryUrls(allUrls.filter(url => url !== poi.imagePath));
       });
-    }, [poi.name]);
+    }, [poi.name, poi.imagePath]);
 
     return (
       <>

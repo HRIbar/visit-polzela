@@ -15,9 +15,8 @@ const IMAGE_META_STORE = 'image_meta'; // image URL list: key = poiKey
 // Cache API bucket for binary images
 const IMAGE_CACHE_NAME = 'poi-images-v1';
 
-// Bump DATA_VERSION when POI data changes to force re-sync on all clients
-const DATA_VERSION = 'v1';
-const SYNC_FLAG_KEY = `poi_data_synced_${DATA_VERSION}`;
+// Server-driven version key stored in localStorage
+const VERSION_STORAGE_KEY = 'poi_data_version';
 
 const LANGUAGES: Language[] = ['EN', 'SL', 'DE', 'NL'];
 
@@ -125,17 +124,34 @@ export class DataService {
     return BASE_URL + imagePath;
   }
 
-  // ─── First-run bootstrap sync ─────────────────────────────────────────────
+  // ─── First-run bootstrap sync & server version check ──────────────────────
 
-  /** Returns true when a first-run sync is needed (no valid cache stamp). */
+  /** Fetches the current server data_version, or returns null when offline. */
+  async fetchServerVersion(): Promise<string | null> {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(`${BASE_URL}/api/version`, {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!res.ok) return null;
+      const data: { version?: string } = await res.json();
+      return data.version ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Returns true when a first-run sync is needed (no valid version stamp). */
   async needsSync(): Promise<boolean> {
-    return !localStorage.getItem(SYNC_FLAG_KEY);
+    return !localStorage.getItem(VERSION_STORAGE_KEY);
   }
 
   /**
-   * Full offline bootstrap: downloads all POI data, descriptions, and images
-   * for every supported language and stores them locally.
-   * Should only be called on first launch or after a DATA_VERSION bump.
+   * Full offline bootstrap / refresh: downloads all POI data, descriptions, and images
+   * for every supported language, prunes deleted POIs, and stores the server version.
    */
   async syncAllContent(onProgress?: SyncProgressCallback): Promise<void> {
     const db = await this.initDB();
@@ -145,9 +161,13 @@ export class DataService {
       onProgress?.(msg, pct);
     };
 
+    const serverVersion = await this.fetchServerVersion();
+
     // ── 1. POI list for all languages ──────────────────────────────────────
     report('Downloading POI list…', 0);
     let poiKeys: string[] = [];
+    const activeLang = (localStorage.getItem('selectedLanguage') as Language) || 'EN';
+
     for (let i = 0; i < LANGUAGES.length; i++) {
       const lang = LANGUAGES[i];
       try {
@@ -165,12 +185,8 @@ export class DataService {
         }
         await tx.done;
 
-        // Also keep the plain `pois` store current for the selected language
-        const activeLang = (localStorage.getItem('selectedLanguage') as Language) || 'EN';
         if (lang === activeLang) {
-          const tx2 = db.transaction(POI_STORE, 'readwrite');
-          for (const poi of pois) await tx2.store.put(poi);
-          await tx2.done;
+          await this.replacePOIStore(db, pois);
         }
       } catch (e) {
         console.warn(`[DataService] Sync: POI list failed for ${lang}`, e);
@@ -178,8 +194,13 @@ export class DataService {
       report(`POI list (${lang})…`, Math.round(5 + (i / LANGUAGES.length) * 15));
     }
 
+    // Prune deleted POIs from IndexedDB stores
+    if (poiKeys.length > 0) {
+      await this.pruneDeletedPOIs(db, new Set(poiKeys));
+    }
+
     // ── 2. Full POI details (with descriptions) for all POIs × all languages ──
-    const totalDetails = poiKeys.length * LANGUAGES.length;
+    const totalDetails = Math.max(1, poiKeys.length * LANGUAGES.length);
     let detailStep = 0;
     for (const key of poiKeys) {
       for (const lang of LANGUAGES) {
@@ -217,7 +238,7 @@ export class DataService {
       }
       report(
         `Caching images… (${i + 1}/${poiKeys.length})`,
-        Math.round(60 + ((i + 1) / poiKeys.length) * 35)
+        Math.round(60 + ((i + 1) / Math.max(1, poiKeys.length)) * 35)
       );
     }
 
@@ -238,8 +259,46 @@ export class DataService {
       }
     }
 
-    localStorage.setItem(SYNC_FLAG_KEY, 'true');
+    localStorage.setItem(VERSION_STORAGE_KEY, serverVersion || '1');
     report('Ready!', 100);
+  }
+
+  private async replacePOIStore(db: any, pois: POI[]): Promise<void> {
+    const tx = db.transaction(POI_STORE, 'readwrite');
+    await tx.store.clear();
+    for (const poi of pois) {
+      await tx.store.put(poi);
+    }
+    await tx.done;
+  }
+
+  private async pruneDeletedPOIs(db: any, validKeys: Set<string>): Promise<void> {
+    const txPoi = db.transaction(POI_STORE, 'readwrite');
+    const existingPois: POI[] = await txPoi.store.getAll();
+    for (const poi of existingPois) {
+      if (!validKeys.has(poi.name)) {
+        await txPoi.store.delete(poi.name);
+      }
+    }
+    await txPoi.done;
+
+    const txLang = db.transaction(POI_LANG_STORE, 'readwrite');
+    const existingLang: any[] = await txLang.store.getAll();
+    for (const entry of existingLang) {
+      if (entry.name && !validKeys.has(entry.name)) {
+        await txLang.store.delete(entry.cacheKey);
+      }
+    }
+    await txLang.done;
+
+    const txImg = db.transaction(IMAGE_META_STORE, 'readwrite');
+    const existingImg: any[] = await txImg.store.getAll();
+    for (const entry of existingImg) {
+      if (entry.key && !validKeys.has(entry.key)) {
+        await txImg.store.delete(entry.key);
+      }
+    }
+    await txImg.done;
   }
 
   // ─── POI data methods ──────────────────────────────────────────────────────
@@ -255,12 +314,23 @@ export class DataService {
       const pois: POI[] = await response.json();
 
       const db = await this.initDB();
-      // Update both stores
-      const tx1 = db.transaction(POI_STORE, 'readwrite');
-      for (const poi of pois) await tx1.store.put(poi);
-      await tx1.done;
+      // Replace POI_STORE so deleted POIs are removed from cache
+      await this.replacePOIStore(db, pois);
 
+      // Reconcile POI_LANG_STORE for this language
+      const validKeys = new Set(pois.map(p => p.name));
+      const suffix = `_${lang}`;
       const tx2 = db.transaction(POI_LANG_STORE, 'readwrite');
+      const existing: any[] = await tx2.store.getAll();
+      for (const entry of existing) {
+        if (
+          entry.cacheKey.endsWith(suffix) &&
+          !entry.cacheKey.includes('_full') &&
+          !validKeys.has(entry.name)
+        ) {
+          await tx2.store.delete(entry.cacheKey);
+        }
+      }
       for (const poi of pois) {
         await tx2.store.put({ ...poi, cacheKey: `${poi.name}_${lang}` });
       }
@@ -379,14 +449,23 @@ export class DataService {
 
   /**
    * Entry-point called on app startup.
-   * Runs syncAllContent on first launch (or after a DATA_VERSION bump),
-   * otherwise refreshes the current language silently in the background.
+   * Runs syncAllContent on first launch; on subsequent launches checks /api/version
+   * and refreshes offline caches automatically when server content changes.
    */
   async initializeData(lang: Language, onProgress?: SyncProgressCallback): Promise<void> {
     await this.initDB();
     if (await this.needsSync()) {
       await this.syncAllContent(onProgress);
-    } else {
+      return;
+    }
+
+    const localVersion = localStorage.getItem(VERSION_STORAGE_KEY);
+    const serverVersion = await this.fetchServerVersion();
+
+    if (serverVersion && serverVersion !== localVersion) {
+      // Refresh all content in the background so UI loads immediately while offline caches update
+      this.syncAllContent().catch(() => {});
+    } else if (serverVersion) {
       // Refresh current language in the background — no await
       this.loadPOIsFromREST(lang).catch(() => {});
     }

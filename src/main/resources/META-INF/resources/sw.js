@@ -1,6 +1,6 @@
 // Increment CACHE_NAME when the app shell JS/CSS changes to force a cache refresh.
 // POI images and JSON are managed by DataService via the separate 'poi-images-v1' bucket.
-const CACHE_NAME = 'visit-polzela-shell-v1';
+const CACHE_NAME = 'visit-polzela-shell-v2';
 
 // App-shell only — everything that must be available before any network call.
 // POI images, .txt description files, and legacy offline scripts are intentionally excluded.
@@ -62,6 +62,30 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then(res => (res && res.ok ? res : caches.match('/index.html')))
         .catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
+
+  // Never cache admin API or version check endpoints
+  if (url.pathname.startsWith('/api/admin') || url.pathname === '/api/version') {
+    event.respondWith(fetch(request));
+    return;
+  }
+
+  // Dynamic POI images (/api/images/**) → cache-first in poi-images-v1
+  if (url.pathname.startsWith('/api/images/')) {
+    event.respondWith(
+      caches.open('poi-images-v1').then(cache =>
+        cache.match(request).then(cached => {
+          if (cached) return cached;
+          return fetch(request).then(res => {
+            if (res && res.ok && request.method === 'GET') {
+              cache.put(request, res.clone());
+            }
+            return res;
+          });
+        })
+      )
     );
     return;
   }

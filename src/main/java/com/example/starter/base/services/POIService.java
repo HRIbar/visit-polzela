@@ -28,23 +28,40 @@ public class POIService {
 
         @SuppressWarnings("unchecked")
         List<Object[]> rows = em.createQuery(
-                "SELECT p, t FROM PointOfInterestEntity p " +
+                "SELECT p, t, en FROM PointOfInterestEntity p " +
                         "LEFT JOIN POITranslationEntity t ON t.id.poiKey = p.key AND t.id.lang = :lang " +
+                        "LEFT JOIN POITranslationEntity en ON en.id.poiKey = p.key AND en.id.lang = 'EN' " +
                         "ORDER BY p.displayOrder")
                 .setParameter("lang", languageCode)
                 .getResultList();
+
+        // Fetch primary image paths in a single query ordered by sortOrder ASC, id ASC
+        @SuppressWarnings("unchecked")
+        List<Object[]> imageRows = em.createQuery(
+                "SELECT i.poi.key, i.imagePath FROM POIImageEntity i ORDER BY i.sortOrder ASC, i.id ASC")
+                .getResultList();
+        Map<String, String> primaryImages = new HashMap<>();
+        for (Object[] imgRow : imageRows) {
+            String poiKey = (String) imgRow[0];
+            String imagePath = (String) imgRow[1];
+            primaryImages.putIfAbsent(poiKey, imagePath);
+        }
 
         List<POIDto> result = new ArrayList<>();
         for (Object[] row : rows) {
             PointOfInterestEntity p = (PointOfInterestEntity) row[0];
             POITranslationEntity t = (POITranslationEntity) row[1];
-            String displayName = (t != null && t.displayName != null) ? t.displayName : p.key;
+            POITranslationEntity en = (POITranslationEntity) row[2];
+            String displayName = (t != null && t.displayName != null && !t.displayName.isBlank())
+                    ? t.displayName
+                    : (en != null && en.displayName != null && !en.displayName.isBlank() ? en.displayName : p.key);
+            String imagePath = primaryImages.getOrDefault(p.key, "/images/placeholder.png");
             result.add(new POIDto(
                     p.key,
                     displayName,
                     p.shortDescription,
                     "",
-                    "/images/" + p.key + ".webp",
+                    imagePath,
                     p.displayOrder,
                     p.osmUrl,
                     p.googleMapsUrl,
@@ -88,12 +105,15 @@ public class POIService {
         String displayName = (t != null && t.displayName != null) ? t.displayName : poi.key;
         String description = (t != null && t.description != null) ? t.description : "";
 
+        List<String> imageUrls = getPOIImageUrls(key);
+        String primaryImagePath = imageUrls.isEmpty() ? "/images/placeholder.png" : imageUrls.get(0);
+
         return new POIDto(
                 poi.key,
                 displayName,
                 poi.shortDescription,
                 description,
-                "/images/" + poi.key + ".webp",
+                primaryImagePath,
                 poi.displayOrder,
                 poi.osmUrl,
                 poi.googleMapsUrl,
@@ -107,7 +127,7 @@ public class POIService {
     public List<String> getPOIImageUrls(String key) {
         @SuppressWarnings("unchecked")
         List<String> urls = em.createQuery(
-                "SELECT i.imagePath FROM POIImageEntity i WHERE i.poi.key = :key ORDER BY i.sortOrder")
+                "SELECT i.imagePath FROM POIImageEntity i WHERE i.poi.key = :key ORDER BY i.sortOrder ASC, i.id ASC")
                 .setParameter("key", key)
                 .getResultList();
         return urls;
